@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08152d">
+  <title>Christmas Digital Experience</title>
+  <style>
+    :root {
+      --navy: #08152d;
+      --navy2: #10264a;
+      --gold: #f4d27a;
+      --cream: #fff8e8;
+      --green: #1b7557;
+      --red: #b83c4a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--cream);
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(42,91,139,.48), transparent 55%),
+        linear-gradient(155deg, #061126, var(--navy) 55%, #132c48);
+      overflow-x: hidden;
+    }
+    .stars, .stars::before, .stars::after {
+      position: fixed; inset: 0; pointer-events: none; content: "";
+      background-image:
+        radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 60%),
+        radial-gradient(1px 1px at 28% 72%, #f4d27a 50%, transparent 60%),
+        radial-gradient(2px 2px at 77% 24%, #fff 50%, transparent 60%),
+        radial-gradient(1px 1px at 89% 66%, #f4d27a 50%, transparent 60%),
+        radial-gradient(1px 1px at 54% 44%, #fff 50%, transparent 60%);
+      background-size: 310px 270px;
+      opacity: .55; animation: twinkle 5s ease-in-out infinite alternate;
+    }
+    .stars::before { transform: translate(80px, 35px); opacity: .45; animation-delay: 1s; }
+    .stars::after { transform: translate(-45px, 70px); opacity: .3; animation-delay: 2s; }
+    @keyframes twinkle { from { opacity: .22; } to { opacity: .75; } }
+    .garland {
+      position: fixed; top: 0; left: 0; width: 100%; height: 15px;
+      background: repeating-linear-gradient(90deg, transparent 0 24px, rgba(244,210,122,.75) 25px 27px, transparent 28px 50px);
+      filter: drop-shadow(0 0 7px #f4d27a); opacity: .8;
+    }
+    .wrap {
+      width: min(92%, 720px); margin: 0 auto; padding: 48px 0 36px;
+      position: relative; z-index: 1; text-align: center;
+    }
+    .eyebrow {
+      color: var(--gold); letter-spacing: .22em; text-transform: uppercase;
+      font: 600 .72rem Arial, sans-serif;
+    }
+    h1 {
+      margin: 12px 0 8px; font-size: clamp(2.1rem, 8vw, 4.2rem);
+      line-height: 1.05; color: var(--gold); font-weight: 500;
+      text-shadow: 0 0 24px rgba(244,210,122,.22);
+    }
+    .subtitle { color: #d8e3f3; font: 1rem/1.6 Arial, sans-serif; }
+    .tree {
+      width: 190px; height: 190px; margin: 24px auto 18px; position: relative;
+      display: grid; place-items: center; font-size: 8rem;
+      filter: drop-shadow(0 8px 22px rgba(0,0,0,.35));
+      animation: float 4s ease-in-out infinite;
+    }
+    .tree::after {
+      content: "✦"; position: absolute; top: -2px; color: var(--gold);
+      font-size: 2.2rem; text-shadow: 0 0 18px var(--gold);
+      animation: twinkle 1.8s infinite alternate;
+    }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .card {
+      margin: 20px auto 0; padding: clamp(22px, 5vw, 38px);
+      border: 1px solid rgba(244,210,122,.55); border-radius: 22px;
+      background: linear-gradient(145deg, rgba(255,255,255,.10), rgba(255,255,255,.035));
+      box-shadow: 0 18px 60px rgba(0,0,0,.24), inset 0 0 30px rgba(255,255,255,.025);
+      backdrop-filter: blur(8px);
+    }
+    .to { color: var(--gold); font: 600 .8rem Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+    .teacher { margin: 10px 0 4px; font-size: clamp(1.65rem, 6vw, 2.5rem); font-weight: 500; }
+    .subject { margin: 0 0 20px; color: #c8d6e9; font: .95rem Arial, sans-serif; }
+    .message {
+      color: #fff8e8; font-size: clamp(1.08rem, 3.7vw, 1.3rem);
+      line-height: 1.75; min-height: 110px;
+    }
+    .signature { margin-top: 22px; color: var(--gold); font-style: italic; }
+    button {
+      border: 0; border-radius: 999px; padding: 15px 25px; margin-top: 22px;
+      background: linear-gradient(110deg, #f4d27a, #fff0bd);
+      color: #17233a; font: 700 .95rem Arial, sans-serif; cursor: pointer;
+      box-shadow: 0 7px 24px rgba(244,210,122,.2); transition: transform .2s, box-shadow .2s;
+    }
+    button:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(244,210,122,.35); }
+    button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+    .hidden { display: none; }
+    .footer { margin-top: 26px; color: #9eb0c9; font: .78rem/1.6 Arial, sans-serif; }
+    .snow {
+      position: fixed; top: -12px; z-index: 0; color: white; opacity: .7;
+      user-select: none; pointer-events: none; animation: fall linear infinite;
+    }
+    @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+    .note { color: #b9c8dc; font: .78rem/1.5 Arial, sans-serif; margin-top: 12px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <div class="garland" aria-hidden="true"></div>
+  <main class="wrap">
+    <div class="eyebrow">Uma mensagem especial de fim de ano</div>
+    <h1>Feliz Natal</h1>
+    <div class="subtitle">e um Ano Novo repleto de possibilidades ✨</div>
+    <div class="tree" aria-hidden="true">🎄</div>
+
+    <section class="card" aria-live="polite">
+      <div class="to">Com carinho, para</div>
+      <h2 class="teacher" id="teacherName">Professor(a)</h2>
+      <p class="subject" id="subjectName">Uma homenagem especial</p>
+      <div id="intro">
+        <p class="message">Neste Natal, preparei uma pequena surpresa para agradecer por tudo o que aprendemos juntos.</p>
+        <button id="openButton" type="button">Abrir minha mensagem ✨</button>
+      </div>
+      <div id="letter" class="hidden">
+        <p class="message" id="messageText"></p>
+        <p class="signature">Muito obrigado(a) por fazer parte da minha caminhada! 💛</p>
+        <p class="message" style="font-size:1.05rem; margin-top:18px">
+          Que seu Natal seja cheio de paz, alegria e bons momentos, e que o Ano Novo traga saúde, realizações e novas oportunidades!
+        </p>
+        <p class="signature">Com gratidão,<br><strong>Seu/Sua aluno(a)</strong></p>
+      </div>
+    </section>
+
+    <div class="footer">Feito com carinho, criatividade e um pouco de tecnologia. 💻<br>Christmas Digital Experience</div>
+    <p class="note">Dica: personalize o nome e a matéria no endereço do site.</p>
+  </main>
+
+  <script>
+    const messages = {
+      matematica: "Obrigado(a) por mostrar que cada desafio pode ser resolvido com dedicação e paciência. Suas aulas nos ensinam que errar também faz parte do caminho até encontrar a solução.",
+      portugues: "Obrigado(a) por mostrar a força das palavras e nos ajudar a expressar ideias, sentimentos e histórias. Que nunca nos faltem palavras para aprender e construir novos caminhos.",
+      ingles: "Thank you for helping us discover a new language and new ways to connect with the world. Obrigado(a) por cada ensinamento e por ampliar nossos horizontes!",
+      historia: "Obrigado(a) por nos ensinar que conhecer o passado é essencial para compreender o presente e construir um futuro melhor. Cada aula deixa uma marca na nossa história.",
+      geografia: "Obrigado(a) por ampliar nosso olhar sobre o mundo, os lugares, as pessoas e a natureza. Suas aulas nos lembram de que sempre há algo novo para descobrir.",
+      fisica: "Obrigado(a) por despertar nossa curiosidade sobre como o universo funciona. Com suas aulas, aprendemos a observar, questionar e encontrar explicações para tantos fenômenos.",
+      quimica: "Obrigado(a) por mostrar que a curiosidade pode transformar pequenas perguntas em grandes descobertas. Suas aulas tornam o mundo ao nosso redor ainda mais interessante.",
+      biologia: "Obrigado(a) por nos ajudar a compreender a vida, a natureza e a importância de cuidar do nosso planeta. Seu trabalho inspira conhecimento e respeito pela vida.",
+      filosofia: "Obrigado(a) por incentivar perguntas, reflexões e novas maneiras de pensar. Suas aulas nos mostram que aprender também é questionar e buscar compreender o mundo.",
+      sociologia: "Obrigado(a) por nos ajudar a compreender a sociedade, as relações humanas e a importância do respeito às diferenças. Suas aulas nos convidam a pensar em um mundo melhor.",
+      arte: "Obrigado(a) por mostrar que a criatividade pode transformar ideias em expressão, beleza e significado. Que nunca faltem inspiração e novas formas de criar!",
+      "educacao-digital": "Obrigado(a) por nos ensinar a usar a tecnologia com criatividade, responsabilidade e pensamento crítico. Suas aulas ajudam a preparar caminhos para o futuro.",
+      "identidade-e-protagonismo": "Obrigado(a) por incentivar o autoconhecimento, a confiança e a iniciativa. Seus ensinamentos nos lembram de que cada pessoa pode construir sua própria trajetória.",
+      eletivas: "Obrigado(a) por transformar as aulas em oportunidades de descobrir interesses, experimentar ideias e aprender de novas maneiras. Que venham muitos projetos e possibilidades!"
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const subject = (params.get("materia") || "matematica").toLowerCase();
+    const teacher = params.get("nome") || "Professor(a)";
+    const key = subject.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replaceAll(" ", "-").replaceAll("_", "-");
+
+    const subjectLabels = {
+      matematica: "Matemática", portugues: "Português", ingles: "Inglês",
+      historia: "História", geografia: "Geografia", fisica: "Física",
+      quimica: "Química", biologia: "Biologia", filosofia: "Filosofia",
+      sociologia: "Sociologia", arte: "Arte", "educacao-digital": "Educação Digital",
+      "identidade-e-protagonismo": "Identidade e Protagonismo", eletivas: "Eletivas"
+    };
+
+    document.getElementById("teacherName").textContent = teacher;
+    document.getElementById("subjectName").textContent = subjectLabels[key] || "Uma homenagem especial";
+    document.getElementById("messageText").textContent =
+      messages[key] || "Obrigado(a) por compartilhar conhecimento, dedicação e tantos aprendizados. Sua presença faz diferença na nossa caminhada.";
+
+    document.getElementById("openButton").addEventListener("click", () => {
+      document.getElementById("intro").classList.add("hidden");
+      document.getElementById("letter").classList.remove("hidden");
+    });
+
+    for (let i = 0; i < 24; i++) {
+      const flake = document.createElement("span");
+      flake.className = "snow";
+      flake.textContent = Math.random() > .5 ? "❄" : "✦";
+      flake.style.left = Math.random() * 100 + "vw";
+      flake.style.fontSize = (8 + Math.random() * 12) + "px";
+      flake.style.animationDuration = (8 + Math.random() * 12) + "s";
+      flake.style.animationDelay = (-Math.random() * 18) + "s";
+      document.body.appendChild(flake);
+    }
+  </script>
+</body>
+</html>
