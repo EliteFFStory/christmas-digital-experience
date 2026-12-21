@@ -127,7 +127,7 @@
         <p class="message" style="font-size:1.05rem; margin-top:18px">
           Que seu Natal seja cheio de paz, alegria e bons momentos, e que o Ano Novo traga saúde, realizações e novas oportunidades!
         </p>
-        <p class="signature">Com gratidão,<br><strong>Seu/Sua aluno(a)</strong></p>
+        <p class="signature">Com gratidão,<br><strong>Geciedson</strong></p>
       </div>
     </section>
 
@@ -153,11 +153,22 @@
       eletivas: "Obrigado(a) por transformar as aulas em oportunidades de descobrir interesses, experimentar ideias e aprender de novas maneiras. Que venham muitos projetos e possibilidades!"
     };
 
+    const pairMessages = {
+      "arte|ingles": "Obrigado, professor, por unir o aprendizado de uma nova língua à liberdade de criar e se expressar. Com Inglês, ampliamos nossos horizontes; com Arte, descobrimos novas formas de mostrar nossas ideias. Obrigado por ensinar com dedicação nas duas disciplinas!",
+      "fisica|quimica": "Obrigado, professora, por despertar nossa curiosidade sobre o mundo, desde os fenômenos da natureza até as transformações da matéria. Suas aulas de Física e Química mostram como observar, questionar e descobrir caminham juntos!",
+      "educacao-digital|sociologia": "Obrigado, professor, por nos ajudar a compreender tanto a sociedade em que vivemos quanto o mundo digital que faz parte do nosso dia a dia. Suas aulas de Sociologia e Educação Digital incentivam reflexão, responsabilidade e participação!",
+      "biologia|identidade-e-protagonismo": "Obrigado, professora, por ensinar sobre a vida e também incentivar cada estudante a conhecer seu potencial e construir sua própria trajetória. Suas aulas de Biologia e Identidade e Protagonismo deixam aprendizados importantes para a vida!",
+      "eletivas|portugues": "Obrigado, professora, por compartilhar o poder das palavras e também abrir espaço para explorar novos interesses e projetos. Com Português e Eletivas, aprendemos a nos expressar, experimentar e descobrir novas possibilidades!",
+      "eletivas|filosofia": "Obrigado, professora, por incentivar a reflexão, as perguntas e a descoberta de novos interesses. Com Filosofia e Eletivas, aprendemos a pensar com autonomia, explorar ideias e enxergar diferentes possibilidades!"
+    };
+
     const params = new URLSearchParams(window.location.search);
-    const subject = (params.get("materia") || "matematica").toLowerCase();
+    const subjects = (params.get("materia") || "matematica").split(",").map(value =>
+      value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replaceAll(" ", "-").replaceAll("_", "-").trim()
+    ).filter(Boolean);
     const teacher = params.get("nome") || "Professor(a)";
-    const key = subject.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .replaceAll(" ", "-").replaceAll("_", "-");
+    const key = subjects.length > 1 ? [...subjects].sort().join("|") : subjects[0];
 
     const subjectLabels = {
       matematica: "Matemática", portugues: "Português", ingles: "Inglês",
@@ -168,9 +179,11 @@
     };
 
     document.getElementById("teacherName").textContent = teacher;
-    document.getElementById("subjectName").textContent = subjectLabels[key] || "Uma homenagem especial";
+    document.getElementById("subjectName").textContent =
+      subjects.map(item => subjectLabels[item]).filter(Boolean).join(" + ") || "Uma homenagem especial";
     document.getElementById("messageText").textContent =
-      messages[key] || "Obrigado(a) por compartilhar conhecimento, dedicação e tantos aprendizados. Sua presença faz diferença na nossa caminhada.";
+      (subjects.length > 1 ? pairMessages[key] : messages[key]) ||
+      "Obrigado(a) por compartilhar conhecimento, dedicação e tantos aprendizados. Sua presença faz diferença na nossa caminhada.";
 
     document.getElementById("openButton").addEventListener("click", () => {
       document.getElementById("intro").classList.add("hidden");
