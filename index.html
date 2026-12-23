@@ -92,8 +92,9 @@
     button:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(244,210,122,.35); }
     button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
     .hidden { display: none; }
-    .music-player { margin: 20px auto 0; max-width: 560px; padding: 12px; border: 1px solid rgba(244,210,122,.35); border-radius: 16px; background: rgba(255,255,255,.045); }
-    .music-player iframe { display: block; border: 0; border-radius: 10px; max-width: 100%; }
+    .music-player { margin: 20px auto 0; }
+    .music-player button { margin-top: 0; padding: 11px 20px; font-size: .85rem; }
+    .music-player .note { margin-top: 9px; }
     .footer { margin-top: 26px; color: #9eb0c9; font: .78rem/1.6 Arial, sans-serif; }
     .snow {
       position: fixed; top: -12px; z-index: 0; color: white; opacity: .7;
@@ -134,17 +135,11 @@
     </section>
 
     <div class="music-player">
-      <p class="note">♫ Trilha sonora: Merry Christmas — Adharsh Arjun</p>
-      <iframe
-        title="Merry Christmas instrumental — Adharsh Arjun"
-        width="100%"
-        height="200"
-        src="https://www.youtube-nocookie.com/embed/hWlGPQUR_c8?autoplay=1&playsinline=1&rel=0"
-        allow="autoplay; encrypted-media; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen>
-      </iframe>
-      <p class="note">Se a música não começar sozinha, toque em reproduzir no player.</p>
+      <audio id="christmasMusic" preload="auto" autoplay loop>
+        <source src="Merry%20Christmas%20(Instrumental)(M4A_128K).m4a" type="audio/mp4">
+      </audio>
+      <button id="musicButton" type="button" aria-pressed="false">♫ Ativar música</button>
+      <p class="note" id="musicStatus">Merry Christmas — instrumental</p>
     </div>
     <div class="footer">Feito com carinho, criatividade e um pouco de tecnologia. 💻<br>Christmas Digital Experience</div>
     <p class="note">Dica: personalize o nome e a matéria no endereço do site.</p>
@@ -201,6 +196,42 @@
     document.getElementById("messageText").textContent =
       (subjects.length > 1 ? pairMessages[key] : messages[key]) ||
       "Obrigado(a) por compartilhar conhecimento, dedicação e tantos aprendizados. Sua presença faz diferença na nossa caminhada.";
+
+
+    const music = document.getElementById("christmasMusic");
+    const musicButton = document.getElementById("musicButton");
+    const musicStatus = document.getElementById("musicStatus");
+
+    function updateMusicButton() {
+      const playing = !music.paused;
+      musicButton.textContent = playing ? "♫ Pausar música" : "♫ Ativar música";
+      musicButton.setAttribute("aria-pressed", String(playing));
+      musicStatus.textContent = playing
+        ? "Merry Christmas — instrumental"
+        : "Toque em “Ativar música” para ouvir a trilha sonora.";
+    }
+
+    music.play().then(updateMusicButton).catch(() => {
+      musicStatus.textContent = "Toque em “Ativar música” para iniciar a trilha sonora.";
+      updateMusicButton();
+    });
+
+    musicButton.addEventListener("click", async () => {
+      if (music.paused) {
+        try {
+          await music.play();
+        } catch (error) {
+          musicStatus.textContent = "Não foi possível iniciar o áudio. Verifique sua conexão e tente novamente.";
+        }
+      } else {
+        music.pause();
+      }
+      updateMusicButton();
+    });
+
+    music.addEventListener("ended", updateMusicButton);
+    music.addEventListener("pause", updateMusicButton);
+    music.addEventListener("play", updateMusicButton);
 
     document.getElementById("openButton").addEventListener("click", () => {
       document.getElementById("intro").classList.add("hidden");
