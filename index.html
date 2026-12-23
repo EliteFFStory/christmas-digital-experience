@@ -92,6 +92,8 @@
     button:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(244,210,122,.35); }
     button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
     .hidden { display: none; }
+    .music-button { margin-top: 14px; background: rgba(244,210,122,.12); color: var(--gold); border: 1px solid rgba(244,210,122,.65); box-shadow: none; }
+    .music-button:hover { background: rgba(244,210,122,.2); box-shadow: 0 6px 20px rgba(244,210,122,.12); }
     .footer { margin-top: 26px; color: #9eb0c9; font: .78rem/1.6 Arial, sans-serif; }
     .snow {
       position: fixed; top: -12px; z-index: 0; color: white; opacity: .7;
@@ -131,6 +133,8 @@
       </div>
     </section>
 
+    <button id="musicButton" class="music-button" type="button" aria-pressed="false">♫ Ativar música instrumental</button>
+    <p class="note" id="musicNote">Uma melodia natalina suave para acompanhar sua mensagem.</p>
     <div class="footer">Feito com carinho, criatividade e um pouco de tecnologia. 💻<br>Christmas Digital Experience</div>
     <p class="note">Dica: personalize o nome e a matéria no endereço do site.</p>
   </main>
@@ -186,6 +190,62 @@
     document.getElementById("messageText").textContent =
       (subjects.length > 1 ? pairMessages[key] : messages[key]) ||
       "Obrigado(a) por compartilhar conhecimento, dedicação e tantos aprendizados. Sua presença faz diferença na nossa caminhada.";
+
+    // Melodia instrumental original, sintetizada no próprio navegador.
+    let audioContext = null;
+    let musicTimer = null;
+    let musicStep = 0;
+    let musicPlaying = false;
+    const melody = [
+      [523.25, 392.00], [659.25, 493.88], [783.99, 587.33], [659.25, 523.25],
+      [587.33, 440.00], [698.46, 523.25], [783.99, 587.33], [698.46, 523.25],
+      [523.25, 392.00], [587.33, 440.00], [659.25, 493.88], [523.25, 392.00],
+      [440.00, 349.23], [523.25, 392.00], [587.33, 440.00], [523.25, 392.00]
+    ];
+    function playMusicNote() {
+      if (!audioContext || !musicPlaying) return;
+      const now = audioContext.currentTime;
+      const notes = melody[musicStep % melody.length];
+      notes.forEach((frequency, index) => {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = index === 0 ? "sine" : "triangle";
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(index === 0 ? 0.075 : 0.025, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(now);
+        oscillator.stop(now + 0.5);
+      });
+      musicStep++;
+    }
+    const musicButton = document.getElementById("musicButton");
+    musicButton.addEventListener("click", async () => {
+      if (!audioContext) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) {
+          document.getElementById("musicNote").textContent = "Este navegador não oferece suporte à música instrumental.";
+          return;
+        }
+        audioContext = new AudioContextClass();
+      }
+      if (musicPlaying) {
+        musicPlaying = false;
+        clearInterval(musicTimer);
+        await audioContext.suspend();
+        musicButton.textContent = "♫ Ativar música instrumental";
+        musicButton.setAttribute("aria-pressed", "false");
+      } else {
+        await audioContext.resume();
+        musicPlaying = true;
+        playMusicNote();
+        musicTimer = setInterval(playMusicNote, 560);
+        musicButton.textContent = "Ⅱ Pausar música";
+        musicButton.setAttribute("aria-pressed", "true");
+      }
+    });
 
     document.getElementById("openButton").addEventListener("click", () => {
       document.getElementById("intro").classList.add("hidden");
