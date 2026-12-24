@@ -102,6 +102,53 @@
     }
     @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
     .note { color: #b9c8dc; font: .78rem/1.5 Arial, sans-serif; margin-top: 12px; }
+
+    .card { position: relative; overflow: hidden; }
+    .card::before {
+      content: ""; position: absolute; inset: 8px; border: 1px solid rgba(244,210,122,.16);
+      border-radius: 16px; pointer-events: none;
+    }
+    .letter-panel {
+      position: relative; margin-top: 12px; padding: clamp(16px, 4vw, 26px);
+      border: 1px solid rgba(244,210,122,.32); border-radius: 17px;
+      background: linear-gradient(145deg, rgba(5,15,34,.5), rgba(255,255,255,.045));
+      box-shadow: inset 0 0 28px rgba(244,210,122,.045), 0 12px 35px rgba(0,0,0,.16);
+    }
+    .letter-panel::before, .letter-panel::after {
+      content: "✦"; position: absolute; color: var(--gold); opacity: .8;
+      text-shadow: 0 0 12px rgba(244,210,122,.75);
+    }
+    .letter-panel::before { top: 10px; left: 13px; }
+    .letter-panel::after { right: 13px; bottom: 10px; }
+    .message-blocks { text-align: left; }
+    .message-blocks p { margin: 0 0 14px; }
+    .gold-word { color: var(--gold); font-weight: 700; text-shadow: 0 0 12px rgba(244,210,122,.18); }
+    .signature { line-height: 1.8; }
+    .signature strong { display: inline-block; margin-top: 3px; font-size: 1.35em; letter-spacing: .04em; }
+    .finale {
+      margin: 24px auto 0; padding: 28px 18px 30px; border: 1px solid rgba(244,210,122,.48);
+      border-radius: 22px; background: linear-gradient(145deg, rgba(16,38,74,.82), rgba(8,21,45,.92));
+      box-shadow: 0 18px 55px rgba(0,0,0,.25), inset 0 0 30px rgba(244,210,122,.045);
+      animation: finaleIn .9s ease both;
+    }
+    @keyframes finaleIn { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .gift {
+      position: relative; display: inline-block; margin: 8px auto 16px; font-size: 5rem;
+      filter: drop-shadow(0 0 20px rgba(244,210,122,.35));
+      animation: giftBounce 2.2s ease-in-out infinite;
+    }
+    @keyframes giftBounce { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+    .finale h2 { margin: 4px 0 10px; color: var(--gold); font-size: clamp(2rem, 8vw, 3rem); font-weight: 500; }
+    .finale p { color: #e5edf8; font: 1rem/1.7 Arial, sans-serif; margin: 8px auto; max-width: 520px; }
+    .finale .music-player { margin-top: 18px; }
+    .sparkle {
+      position: fixed; z-index: 2; pointer-events: none; color: var(--gold);
+      text-shadow: 0 0 12px var(--gold); animation: sparkleOut 1.2s ease-out forwards;
+    }
+    @keyframes sparkleOut { from { opacity: 0; transform: translateY(8px) scale(.4) rotate(0); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(-35px) scale(1.4) rotate(90deg); } }
+    .reveal { animation: revealIn .8s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes revealIn { from { opacity: 0; transform: translateY(14px); filter: blur(3px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
     }
@@ -124,13 +171,27 @@
         <p class="message">Neste Natal, preparei uma pequena surpresa para agradecer por tudo o que aprendemos juntos.</p>
         <button id="openButton" type="button">Abrir minha mensagem ✨</button>
       </div>
-      <div id="letter" class="hidden">
-        <p class="message" id="messageText"></p>
-        <p class="signature">Muito obrigado(a) por fazer parte da minha caminhada! 💛</p>
-        <p class="message" style="font-size:1.05rem; margin-top:18px">
-          Que seu Natal seja cheio de paz, alegria e bons momentos, e que o Ano Novo traga saúde, realizações e novas oportunidades!
+      <div id="letter" class="hidden reveal">
+        <div class="letter-panel">
+          <div class="eyebrow" style="margin-bottom:16px">Uma carta escrita com carinho</div>
+          <div class="message message-blocks" id="messageText"></div>
+          <p class="signature">Com gratidão,<br><strong>Geciedson</strong> 💛</p>
+        </div>
+        <p class="message" style="font-size:1.02rem; margin-top:20px">
+          Que seu Natal seja cheio de <span class="gold-word">paz</span>, <span class="gold-word">alegria</span> e bons momentos, e que o Ano Novo traga <span class="gold-word">saúde</span>, realizações e novas oportunidades!
         </p>
-        <p class="signature">Com gratidão,<br><strong>Geciedson</strong></p>
+        <button id="finaleButton" type="button">Uma última surpresa ✨</button>
+      </div>
+    </section>
+
+    <section id="finale" class="finale hidden" aria-live="polite">
+      <div class="eyebrow">Um presente de coração</div>
+      <div class="gift" aria-hidden="true">🎁</div>
+      <h2>Feliz Natal!</h2>
+      <p>Que a magia desta época ilumine seus dias e que nunca faltem motivos para sorrir, sonhar e celebrar. Obrigado por fazer parte da minha caminhada! ❤️</p>
+      <div class="music-player">
+        <button id="finalMusicButton" type="button">♫ Ouvir nossa música</button>
+        <p class="note">Merry Christmas — instrumental</p>
       </div>
     </section>
 
@@ -193,9 +254,31 @@
     document.getElementById("teacherName").textContent = teacher;
     document.getElementById("subjectName").textContent =
       subjects.map(item => subjectLabels[item]).filter(Boolean).join(" + ") || "Uma homenagem especial";
-    document.getElementById("messageText").textContent =
-      (subjects.length > 1 ? pairMessages[key] : messages[key]) ||
+    const fullMessage = (subjects.length > 1 ? pairMessages[key] : messages[key]) ||
       "Obrigado(a) por compartilhar conhecimento, dedicação e tantos aprendizados. Sua presença faz diferença na nossa caminhada.";
+    const messageContainer = document.getElementById("messageText");
+    const sentences = fullMessage.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [fullMessage];
+    for (let i = 0; i < sentences.length; i += 2) {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = sentences.slice(i, i + 2).join(" ").trim();
+      const words = ["dedicação", "conhecimento", "carinho", "paciência", "amor", "aprendizagem", "aprendizado", "futuro", "conquistas", "vida", "curiosidade", "responsabilidade", "gratidão", "hope", "world"];
+      const sourceText = paragraph.textContent;
+      const pattern = new RegExp("(" + words.join("|") + ")", "gi");
+      const pieces = sourceText.split(pattern);
+      paragraph.textContent = "";
+      pieces.forEach(piece => {
+        if (!piece) return;
+        if (words.some(word => word.toLowerCase() === piece.toLowerCase())) {
+          const span = document.createElement("span");
+          span.className = "gold-word";
+          span.textContent = piece;
+          paragraph.appendChild(span);
+        } else {
+          paragraph.appendChild(document.createTextNode(piece));
+        }
+      });
+      messageContainer.appendChild(paragraph);
+    }
 
 
     const music = document.getElementById("christmasMusic");
@@ -233,9 +316,52 @@
     music.addEventListener("pause", updateMusicButton);
     music.addEventListener("play", updateMusicButton);
 
+    function createSparkles() {
+      for (let i = 0; i < 22; i++) {
+        const sparkle = document.createElement("span");
+        sparkle.className = "sparkle";
+        sparkle.textContent = Math.random() > .5 ? "✦" : "·";
+        sparkle.style.left = (8 + Math.random() * 84) + "vw";
+        sparkle.style.top = (18 + Math.random() * 60) + "vh";
+        sparkle.style.fontSize = (10 + Math.random() * 14) + "px";
+        document.body.appendChild(sparkle);
+        setTimeout(() => sparkle.remove(), 1300);
+      }
+    }
+
     document.getElementById("openButton").addEventListener("click", () => {
       document.getElementById("intro").classList.add("hidden");
       document.getElementById("letter").classList.remove("hidden");
+      createSparkles();
+    });
+
+    document.getElementById("finaleButton").addEventListener("click", () => {
+      document.getElementById("finale").classList.remove("hidden");
+      document.getElementById("finale").classList.add("reveal");
+      createSparkles();
+      document.getElementById("finale").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    document.getElementById("finalMusicButton").addEventListener("click", async () => {
+      if (music.paused) {
+        try {
+          await music.play();
+        } catch (error) {
+          musicStatus.textContent = "Não foi possível iniciar o áudio. Verifique sua conexão e tente novamente.";
+        }
+      } else {
+        music.pause();
+      }
+      updateMusicButton();
+      document.getElementById("finalMusicButton").textContent = music.paused
+        ? "♫ Ouvir nossa música" : "♫ Pausar música";
+    });
+
+    music.addEventListener("play", () => {
+      document.getElementById("finalMusicButton").textContent = "♫ Pausar música";
+    });
+    music.addEventListener("pause", () => {
+      document.getElementById("finalMusicButton").textContent = "♫ Ouvir nossa música";
     });
 
     for (let i = 0; i < 24; i++) {
